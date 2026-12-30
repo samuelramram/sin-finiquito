@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<title>Sin Finiquito</title>
+<meta name="claude:search" content="Juego de lanzamiento y rebotes para una persona, en español, con humor negro y groserías. Un godín muerto se fuga del Infierno en silla de oficina: lo lanzas con una resortera, rebotas en demonios tocando a tiempo, eliges prestaciones en cada círculo, peleas con jefes y huyes de Satanás. Tiene niveles de reincidencia, sillas y mejoras permanentes. Dibujos planos en rojos y morados; se parece a Burrito Bison con roguelike.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;700;800&family=Chango&display=swap">
+<style>
+/* Rojo caldera, cartulina manila, amarillo azufre. Verde = ayuda, rojo = estorba, negro = nunca */
+:root{--rojo:#b8182b;--sangre:#7d0c1c;--hollin:#2c070d;--manila:#f7dfae;--papel:#fff6e2;--azufre:#ffd52e;--bien:#1b7f55;--mal:#d2182b}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:var(--sangre);color:var(--papel);font:500 16px/1.35 Barlow,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+h1,h2,.num{font-family:Chango,Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}p{margin:0}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}button:focus-visible{outline:3px solid #fff;outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.cta{min-height:52px;padding:8px 16px;border-radius:12px;background:var(--azufre);color:var(--hollin);font-weight:800;font-size:18px;text-align:center;box-shadow:0 4px 0 #b98c00}.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #b98c00}
+.sec{min-height:48px;padding:8px 12px;border-radius:12px;background:var(--hollin);font-weight:700;text-align:center}.sec em{font-style:normal;color:var(--azufre)}
+#hud{position:fixed;inset:0;padding:8px 12px;pointer-events:none;display:flex;flex-direction:column;gap:7px;text-shadow:0 1px 3px #2c070d}
+.fila{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;white-space:nowrap}.fila i{flex:1}.fila button{pointer-events:auto;background:#2c070dcc;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;text-align:center;font-size:15px}.ob{color:var(--azufre)}
+.pista{height:16px;border-radius:8px;background:#2c070dbb;border:2px solid #fff6e266;position:relative;margin-right:8px}.pista b{position:absolute;inset:0 auto 0 0;background:#ff4a2a;border-radius:7px 0 0 7px}.pista u{position:absolute;top:-5px;width:12px;height:22px;margin-left:-6px;border-radius:5px;background:var(--azufre);border:2px solid var(--hollin)}
+#sat{align-self:flex-start;background:var(--hollin);border-radius:8px;padding:2px 9px;font-weight:700;font-size:15px}#sat.ya{background:#fff;color:var(--rojo);text-shadow:none}
+#jefe{background:#2c070ddd;border-radius:10px;padding:6px 10px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:10px}#jefe div{flex:1;display:flex;gap:3px}#jefe s{flex:1;height:12px;border-radius:3px;background:#5b1522}#jefe s.v{background:var(--azufre)}#jefe.esc s.v{background:#c9d8dc}
+#aviso{text-align:center;font-weight:800;font-size:19px;line-height:1.25;min-height:50px}
+#en{margin-top:auto;display:flex;justify-content:center;gap:7px;padding-bottom:10px}#en span{flex:0 1 38px;height:16px;border-radius:8px;background:#2c070dcc;overflow:hidden;border:2px solid #fff6e2}#en b{display:block;height:100%;background:var(--azufre)}#en.seco span{border-color:#ff7a6a}
+#capa{position:fixed;inset:0;background:#7d0c1cf5;overflow:auto;padding:16px;overscroll-behavior:contain}#capa.vidrio{background:#2c070dd9}
+#capa>div{max-width:480px;min-height:100%;margin:auto;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#capa h1{font-size:clamp(30px,10vw,46px)}#capa h2{font-size:21px}.p{font-size:17px}.chica{font-size:15px}
+.poster{display:flex;justify-content:center;align-items:end;margin:0 -16px;background:var(--rojo);border-bottom:14px solid var(--hollin);overflow:hidden;padding-top:20px;flex:none}.poster svg{height:auto;flex:none;width:27%;margin:0 -2%}.poster svg:nth-child(2){width:40%;z-index:1}
+.it{background:var(--papel);color:var(--hollin);border-radius:12px;padding:11px 13px;display:block;width:100%;box-shadow:0 4px 0 #c9a45c;position:relative;overflow:hidden}.it b.t{font-family:Chango,Impact,sans-serif;font-weight:400;font-size:17px;display:block;line-height:1.1;margin:2px 0 3px}.it .lv{font:700 14px Barlow,sans-serif;color:var(--rojo)}
+.it .rz{font-size:14px;font-weight:800;color:#6b4a1a}.it.r2{background:#dff0ff;box-shadow:0 4px 0 #6fa3c9}.it.r2 .rz{color:#1d5a88}.it.r3{background:#3a0d2e;color:#ffe3f3;box-shadow:0 4px 0 #1f0719}.it.r3 .rz,.it.r3 .lv{color:#ff8fc0}.it.r4{background:var(--azufre);box-shadow:0 4px 0 #b98c00}.it.r4 .rz{color:var(--rojo)}.it .mal{display:block;font-weight:700;color:#ff9aa5}
+button.it:active{transform:translateY(3px);box-shadow:none}#ops{display:grid;gap:12px}#ops.tranca{pointer-events:none}#ops.tranca .it{opacity:.55}.espera{height:6px;border-radius:3px;background:#5b1522;overflow:hidden}.espera b{display:block;height:100%;background:var(--azufre);width:0}
+.tien{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 12px;box-shadow:none}.tien.con{grid-template-columns:64px 1fr auto}.tien svg{width:64px;height:auto;max-height:70px}.tien b.t{font:800 16px/1.2 Barlow,sans-serif;margin:0}.tien p{font-size:15px;line-height:1.25}.tien .cta{min-width:66px;min-height:44px;font-size:16px;padding:4px 8px;box-shadow:none}.tien.no{opacity:.6}
+.tag{display:inline-block;border-radius:6px;padding:1px 8px;font-weight:800;font-size:14px;color:#fff}.tag.bien{background:var(--bien)}.tag.mal{background:var(--mal)}.tag.nunca{background:#000}
+.nuevos{display:grid;gap:6px}.nuevos div{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:#0004;border-radius:10px;padding:6px 10px;font-size:15px;line-height:1.25}.nuevos svg{width:44px;height:44px}
+.cuatro{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:14px}.rec .num{display:block;font-size:21px;color:var(--azufre)}
+.pend{display:grid;gap:5px;font-size:15px}.pend div{display:flex;gap:10px;justify-content:space-between;background:#0004;border-radius:8px;padding:6px 10px}.pend .ok{background:var(--azufre);color:var(--hollin);font-weight:700}.pend span:nth-child(2){white-space:nowrap;font-weight:700}
+.nivel{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;align-items:center;background:var(--hollin);border-radius:12px;padding:8px}.nivel button{height:48px;border-radius:10px;background:var(--sangre);text-align:center;font-weight:800;font-size:20px}.nivel div{text-align:center;font-size:15px;line-height:1.25}.nivel b{font-size:17px;display:block}
+textarea{width:100%;min-height:90px;border-radius:10px;border:0;padding:10px;font:500 16px Barlow,sans-serif;background:var(--papel);color:var(--hollin);-webkit-user-select:text;user-select:text}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body><canvas id="cv" role="img" aria-label="Pantalla del juego: toca para dar el sentonazo"></canvas>
+<div id="hud" hidden><div class="fila"><span id="cir"></span><span class="ob" id="ob"></span><i></i><button id="bpausa">Pausa</button></div><div class="pista"><b id="fuego"></b><u id="yo"></u></div><div id="sat"></div><div id="jefe" hidden></div><div id="aviso" aria-live="polite"></div><div id="en"></div></div>
+<div id="capa"></div>
+<script src="sim.js"></script><script src="art.js"></script><script src="textos.js"></script><script src="sonido.js"></script><script src="ui.js"></script>
+</body></html>

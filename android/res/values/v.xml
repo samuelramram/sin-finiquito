@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources><string name="app">Sin Finiquito</string><color name="bg">#B8182B</color>
+<style name="T" parent="@android:style/Theme.Material.NoActionBar"><item name="android:windowBackground">@color/dk</item></style><color name="dk">#7D0C1C</color></resources>
