@@ -6,7 +6,7 @@
         chispas(F.x, F.y + 45, 9, TIPOS[F.k].clase === "mal" ? ["#fff6e2", "#ffd52e", "#d2182b"] : ["#b8182b", "#ff6a1f", "#ffd52e"]);
         Son.nota(190 + Math.min(e.combo, 26) * 32, 0.1);
         if (tmut <= 0) {
-          letra(F.x, F.y + 150, azar(GRITOS[F.k]));
+          letra(F.x, F.y + 150, azar(GRITOS[F.k] || GRITOS.dia));
           tmut = 0.45;
         }
         if (e.g > 7 && txt.length < 5) letra(F.x + 40, F.y + 90, "+" + f(e.g), "#ffd52e", 40);
@@ -43,8 +43,8 @@
         flash = -0.18;
         Son.nota(150, 0.4, "sawtooth", 0.09, 0.4);
         vibra(45);
-        letra(F.x, F.y + 190, azar(AUCH[F.k]), "#ffd52e", 40);
-        aviso({ ex: "Te agarró la Ex", sind: "Te detuvo el sindicato", dron: "Te cayó el SAT", fosa: "Te fuiste a la fosa" }[F.k], 1.6);
+        letra(F.x, F.y + 190, azar(AUCH[F.k] || ["¡Ay!"]), "#ffd52e", 40);
+        aviso({ viene: "El viene-viene te cobró", querubin: "Te cantó un querubín", nubarron: "Te cayó un rayo", ex: "Te agarró la Ex", sind: "Te detuvo el sindicato", dron: "Te cayó el SAT", fosa: "Te fuiste a la fosa" }[F.k], 1.6);
         if (F.k === "fosa") chispas(F.x, 10, 24, ["#6f8f1e", "#a5c93a", "#5a3b12"], 500);
       } else if (K === "casco") {
         sacude(10);
@@ -68,6 +68,7 @@
         chispas(e.x, e.y, 2, ["#ffd52e"], 200);
       } else if (K === "lanza") {
         vgiro = 7;
+        R.lz = e.q;
         Son.nota(180, 0.5, "sawtooth", 0.08, 3);
         if (e.q === "perfecto") {
           letras("¡PERFECTO!", 1.1);
@@ -86,6 +87,53 @@
         vibra(60);
         Son.golpe(0.3, 0.5, 160);
         chispas(R.x, R.y + 40, 20, ["#f7dfae", "#b8182b"], 700);
+      } else if (K === "aparece") {
+        letras(e.que === "elevador" ? "¡ELEVADOR!" : "¡ESCALERA AL CIELO!", 1.6);
+        aviso("Cáele de sentonazo para subir", 3);
+        Son.nota(440, 0.5, "square", 0.08, 2);
+        vibra([20, 30, 20]);
+      } else if (K === "casi") {
+        aviso("¡De sentonazo, güey! Se te fue.", 1.8);
+        Son.nota(200, 0.3, "square", 0.06, 0.5);
+      } else if (K === "sube") {
+        freno = 1;
+        sordo = 1.25;
+        lento = 0.3;
+        flash = 0.5;
+        banT = 0;
+        txt = [];
+        estela = [];
+        sacude(34);
+        chispas(R.x, R.y, 80, e.n === 2 ? ["#fff", "#ffd52e", "#8fd0ff"] : ["#6d3b1f", "#ffd52e", "#fff"], 1500);
+        letras(CAPAS[e.n].n, 2, "#fff");
+        aviso(CAPAS[e.n].sub, 5);
+        Son.nota(220, 1, "sawtooth", 0.1, 4);
+        vibra([40, 30, 80]);
+      } else if (K === "baja") {
+        freno = 0.35;
+        sordo = 0.5;
+        lento = 0.4;
+        flash = e.motivo === "milagro" ? 0.4 : -0.3;
+        txt = [];
+        estela = [];
+        sacude(36);
+        letras(e.motivo === "milagro" ? "¡MILAGRO!" : "DE VUELTA AL INFIERNO", 1.6, e.motivo === "milagro" ? "#ffd52e" : "#ff9aa5");
+        aviso(azar(BAJADAS[e.motivo]), 3);
+        Son.golpe(0.6, 0.6, 120);
+        Son.nota(500, 0.8, "sawtooth", 0.1, 0.15);
+      } else if (K === "red") {
+        sacude(10);
+        aviso((e.n === 2 ? "Te cachó una nube. " : "La coladera aguantó. ") + (R.red ? "Te queda una." : "La próxima te vas para abajo."), 2.4);
+        Son.nota(300, 0.3, "triangle", 0.1, 1.8);
+      } else if (K === "aura") {
+        letra(F.x, F.y + 150, "Me la pelas", "#ffd52e", 40);
+        Son.nota(1e3, 0.12, "triangle", 0.06, 1.3);
+      } else if (K === "milagro") {
+        const esta = R;
+        Son.nota(520, 1, "triangle", 0.1, 2);
+        setTimeout(() => {
+          if (R === esta) vMilagro2();
+        }, 1100);
       } else if (K === "jefe") {
         const J = JEFES[R.jefe.k];
         letras("¡" + J.n + "!", 2.2, "#fff");
@@ -95,19 +143,19 @@
         Son.nota(60, 1, "sawtooth", 0.13, 1.8);
       } else if (K === "dano") {
         sacude(22);
-        chispas(e.j.x, 120, 30, ["#fff", "#ffd52e", "#b8182b"], 900);
-        letra(e.j.x, 290, azar(["¡Ay, cabrón!", "¡Eso es acoso!", "¡Te voy a boletinar!", "¡Mi espalda!"]), "#fff");
+        chispas(e.j.x, (e.j.y || 0) + 120, 30, ["#fff", "#ffd52e", "#b8182b"], 900);
+        letra(e.j.x, (e.j.y || 0) + 290, azar(e.j.k === "pedro" ? ["¡Blasfemia!", "¡Mis llaves!", "¡No vienes en la lista!"] : ["¡Ay, cabrón!", "¡Eso es acoso!", "¡Te voy a boletinar!", "¡Mi espalda!"]), "#fff");
         vibra(35);
       } else if (K === "escudo") {
         sacude(12);
         Son.nota(1200, 0.25, "triangle", 0.1, 0.5);
-        letra(e.j.x, 300, "¡TRAE ESCUDO!", "#c9d8dc", 42);
+        letra(e.j.x, (e.j.y || 0) + 300, "¡TRAE ESCUDO!", "#c9d8dc", 42);
       } else if (K === "jefeMuere") {
         sacude(40);
         flash = 0.3;
         lento = Math.min(lento, 0.25);
         chispas(e.j.x, 120, 90, FU, 1500);
-        letras(azar(["¡DESPEDIDO!", "¡A LA CALLE!", "¡SIN CARTA DE RECOMENDACIÓN!"]), 1.8);
+        letras(azar(e.j.k === "pedro" ? ["¡SE ABRIÓ LA CADENA!"] : ["¡DESPEDIDO!", "¡A LA CALLE!", "¡SIN CARTA DE RECOMENDACIÓN!"]), 1.8);
         letra(e.j.x, 320, "+" + f(e.g), "#ffd52e", 60);
         Son.golpe(0.9, 0.7, 100);
         vibra([60, 30, 120]);
@@ -186,6 +234,15 @@
         g.fillRect(x + 2, -40, 14, 12);
         g.fillStyle = luz;
         g.fillRect(x + w - 14, -40, 12, 12);
+      } else if (tipo === 6) {
+        const y = -a * 0.9;
+        g.globalAlpha = 0.75;
+        g.beginPath();
+        g.arc(x, y, w * 0.3, 0, 7);
+        g.arc(x + w * 0.32, y - w * 0.16, w * 0.36, 0, 7);
+        g.arc(x + w * 0.7, y, w * 0.28, 0, 7);
+        g.fill();
+        g.globalAlpha = 1;
       } else {
         g.beginPath();
         g.moveTo(x - 50, 10);
@@ -203,29 +260,37 @@
       }
     }
   }, letrero2 = function(col) {
-    const par = 0.5, paso2 = 1500, o = R.x * par, vis = W / z, L = PROPIOS[Math.min(R.c, 9)].concat(LETREROS);
+    if (R.fase === "apunta" || R.puerta) return;
+    const par = 0.3, paso2 = 1150, e = 0.8, o = R.x * par, vis = W / z, pr = R.capa ? CAPAS[R.capa].letreros : PROPIOS[Math.min(R.c, 9)], L = R.capa ? pr : pr.concat(LETREROS);
     for (let i = Math.max(0, Math.floor((o - 900) / paso2)); i * paso2 < o + vis + 500; i++) {
-      const x = i * paso2 + 700 - o - vis * 0.26, q = h1(i + R.semilla), T = (q < 0.5 ? PROPIOS[Math.min(R.c, 9)][q * 2 * PROPIOS[Math.min(R.c, 9)].length | 0] : L[(q * 2 - 1) * L.length | 0]).split("|");
-      g.fillStyle = col;
-      g.fillRect(x + 60, -330, 20, 340);
-      g.fillRect(x + 400, -330, 20, 340);
+      const x = i * paso2 + 900 - o - vis * 0.26, q = h1(i + R.semilla), T = (q < 0.5 ? pr[q * 2 * pr.length | 0] : L[(q * 2 - 1) * L.length | 0]).split("|");
+      if (x < -500 || x > vis + 60) continue;
+      g.save();
+      g.translate(x, 0);
+      g.scale(e, e);
+      if (R.capa !== 2) {
+        g.fillStyle = col;
+        g.fillRect(60, -430, 20, 445);
+        g.fillRect(400, -430, 20, 445);
+      }
       g.fillStyle = "#2c070d";
-      g.fillRect(x - 10, -540, 500, 220);
+      g.fillRect(-10, -640, 500, 220);
       g.fillStyle = "#f7dfae";
-      g.fillRect(x, -530, 480, 200);
+      g.fillRect(0, -630, 480, 200);
       g.fillStyle = "#2c070d";
       g.textAlign = "center";
-      let s = 44;
-      g.font = `400 ${s}px Chango, Impact`;
-      const m = Math.max(...T.map((t) => g.measureText(t).width));
+      let t = 48;
+      g.font = `400 ${t}px Chango, Impact`;
+      const m = Math.max(...T.map((a) => g.measureText(a).width));
       if (m > 440) {
-        s *= 440 / m;
-        g.font = `400 ${s}px Chango, Impact`;
+        t *= 440 / m;
+        g.font = `400 ${t}px Chango, Impact`;
       }
       if (T[1]) {
-        g.fillText(T[0], x + 240, -440);
-        g.fillText(T[1], x + 240, -378);
-      } else g.fillText(T[0], x + 240, -412);
+        g.fillText(T[0], 240, -540);
+        g.fillText(T[1], 240, -474);
+      } else g.fillText(T[0], 240, -510);
+      g.restore();
     }
   }, senal2 = function(q, x, y, T, alarma) {
     const c = TIPOS[q.k].clase, aire = TIPOS[q.k].aire;
@@ -247,7 +312,16 @@
       g.beginPath();
       g.ellipse(x, 5, 56, 10, 0, 0, 7);
       g.fill();
-    } else if (aire) {
+    } else if (aire && c === "nunca") {
+      g.strokeStyle = "#ff2338";
+      g.lineWidth = 7;
+      g.setLineDash([22, 14]);
+      g.beginPath();
+      g.arc(x, y - 62, 92, 0, 7);
+      g.stroke();
+      g.setLineDash([]);
+    } else if (q.k === "nube" || q.k === "alma") return;
+    else if (aire) {
       g.strokeStyle = "#35d68b";
       g.lineWidth = 7;
       g.beginPath();
@@ -255,7 +329,8 @@
       g.stroke();
     }
   }, insignia2 = function(q, x, y, alarma) {
-    const c = TIPOS[q.k].clase, i = { becario: "+1", contador: "$", coach: "▲", tambo: "»", perro: "»»", angel: "+1" }[q.k];
+    if (TIPOS[q.k].clave) y -= 118 + Math.abs(Math.sin(performance.now() / 160)) * 26;
+    const c = TIPOS[q.k].clase, i = { becario: "+1", contador: "$", coach: "▲", tambo: "»", perro: "»»", angel: "+1", pinata: "$", santo: "$", globo: "▲", taxi: "»", elevador: "▲", escalera: "▲" }[q.k];
     if (c === "bien" && !i) return;
     const s = alarma ? 1.6 : 1;
     g.save();
@@ -299,9 +374,10 @@
     g.fillStyle = cielo;
     g.fillRect(0, 0, W, H);
     if (!R) return;
-    const zq = Math.min(W / (R.fase === "apunta" ? 900 : 560 + R.vx * 0.2), H / 880);
+    const zq = Math.min(W / (R.fase === "apunta" ? 1e3 : (R.capa ? 620 : 560) + R.vx * 0.2), H / 880);
     z += (zq - z) * Math.min(1, dt * 3);
-    const suelo = H * 0.85, yq = Math.max(0, R.y * z - H * 0.46);
+    piS += ((R.fase === "apunta" ? 0.7 : 0.85) - piS) * Math.min(1, dt * 4);
+    const suelo = H * piS, yq = Math.max(0, R.y * z - H * 0.46);
     camY += (yq - camY) * Math.min(1, dt * 7);
     temb = Math.max(0, temb - dt * 60);
     const vis = W / z, izq = vis * 0.26, px = R.x - izq;
@@ -314,7 +390,10 @@
     g.arc(vis * 0.74, -900 - camY / z * 0.6, 150, 0, 7);
     g.fill();
     g.globalAlpha = 1;
-    silueta2(0.12, C[2], C[5], P[6], 620, 270);
+    if (R.capa === 2) {
+      silueta2(0.06, C[2], C[5], 6, 1500, 520);
+    }
+    silueta2(0.12, C[2], C[5], P[6], R.capa === 2 ? 900 : 620, 270);
     silueta2(0.28, C[3], C[5], P[7], 300, 220);
     letrero2(C[3]);
     g.fillStyle = C[4];
@@ -323,8 +402,16 @@
     g.fillRect(-60, 0, vis + 120, 9);
     g.fillStyle = C[3];
     for (let i = Math.floor(px / 170); i * 170 < px + vis; i++) g.fillRect(i * 170 - px, 34 + h1(i) * 90, 60 + h1(i + 3) * 60, 9);
+    if (R.capa === 2) {
+      const G2 = g.createLinearGradient(0, -120, 0, 260);
+      G2.addColorStop(0, "rgba(255,255,255,0)");
+      G2.addColorStop(0.5, "#fff");
+      G2.addColorStop(1, "#e2452c");
+      g.fillStyle = G2;
+      g.fillRect(-60, -120, vis + 120, H / z + 200);
+    }
     const pt = R.fin - px;
-    if (pt < vis + 200) {
+    if (!R.capa && pt < vis + 200) {
       g.fillStyle = "#f7dfae";
       g.fillRect(pt - 26, -1700, 52, 1700);
       g.fillStyle = "#b8182b";
@@ -340,22 +427,29 @@
     let meta2 = null, mala = null;
     const jf = R.jefe;
     if (R.fase === "vuela" && R.y > 90 && R.ride <= 0 && !R.puerta) {
-      const mx = caida(R), enJefe = jf && Math.abs(jf.x - mx) < 98;
-      meta2 = enJefe ? jf : R.foes.find((q) => !q.m && !q.y && Math.abs(q.x - mx) < 54);
-      const no = meta2 && (meta2.k === "fosa" || enJefe && jf.esc);
-      g.fillStyle = no ? "#000" : meta2 ? "#ffd52e" : "#fff6e2";
-      g.globalAlpha = meta2 ? 1 : 0.45;
-      g.beginPath();
-      g.ellipse(mx - px, 18, meta2 ? 74 : 34, meta2 ? 17 : 8, 0, 0, 7);
-      g.fill();
-      g.globalAlpha = 1;
-      if (no) {
-        g.strokeStyle = "#ff2338";
-        g.lineWidth = 6;
+      const mx = caida(R), b = blanco(R), no = b && (b === jf ? jf.esc : TIPOS[b.k].clase === "nunca"), aereo = b && b !== jf && TIPOS[b.k].aire;
+      meta2 = b;
+      if (aereo) {
+        g.strokeStyle = no ? "#000" : "#ffd52e";
+        g.lineWidth = 12;
+        g.beginPath();
+        g.arc(b.x - px, -b.y - 6, 88 + Math.sin(T * 16) * 5, 0, 7);
         g.stroke();
-        meta2 = null;
+      } else {
+        g.fillStyle = no ? "#000" : b ? "#ffd52e" : "#fff6e2";
+        g.globalAlpha = b ? 1 : 0.45;
+        g.beginPath();
+        g.ellipse((b ? b.x : mx) - px, 18, b ? 74 : 34, b ? 17 : 8, 0, 0, 7);
+        g.fill();
+        g.globalAlpha = 1;
+        if (no) {
+          g.strokeStyle = "#ff2338";
+          g.lineWidth = 6;
+          g.stroke();
+        }
       }
-      const gr = GRAV * (R.mod.grav || 1), tl = (R.vy + Math.sqrt(R.vy * R.vy + 2 * gr * R.y)) / gr;
+      if (no) meta2 = null;
+      const gr = gravedad(R), tl = (R.vy + Math.sqrt(R.vy * R.vy + 2 * gr * R.y)) / gr;
       if (!R.slam && tl < 0.75) mala = R.foes.find((q) => !q.m && !q.y && TIPOS[q.k].clase !== "bien" && Math.abs(q.x - R.x - R.vx * tl) < 62);
     }
     for (const m of R.mon) if (!m.m && m.x > px - 50 && m.x < px + vis + 50) {
@@ -379,9 +473,9 @@
         continue;
       }
       if (d.aire) {
-        const y = -q.y + 60 + b * 12;
+        const y = -q.y + 60 + b * 12, k = q === meta2 ? 1.14 : 1;
         senal2(q, x, y, T);
-        pon(q.k, x, y);
+        pon(q.k, x, y, k, k * (d.n === "Paloma" || d.n === "Zopilote" ? 1 + Math.sin(T * 22 + q.id * 9) * 0.16 : 1));
         insignia2(q, x + 58, y - 92, al);
       } else {
         senal2(q, x, 0, T);
@@ -390,6 +484,8 @@
       }
     }
     if (jf) {
+      g.save();
+      g.translate(0, -(jf.y || 0));
       const x = jf.x - px, d = jf.dolor > 0 ? Math.sin(T * 60) * 14 : 0;
       g.fillStyle = "rgba(0,0,0,.35)";
       g.beginPath();
@@ -412,10 +508,11 @@
         g.lineTo(x, -280 + Math.sin(T * 12) * 10);
         g.fill();
       }
+      g.restore();
     }
     if (R.fase !== "fin") quien2(px, T, dt);
     const sx = R.sx - px;
-    if (R.fase !== "apunta" && sx > -420) {
+    if (R.fase !== "apunta" && sx > -420 && !R.capa) {
       for (const [k, col, e] of [[0, "#d2182b", 70], [1, "#ff6a1f", 10], [2, "#ffd52e", -60]]) {
         g.fillStyle = col;
         g.beginPath();
@@ -450,7 +547,7 @@
       g.font = `800 ${t.s * Math.max(1, 0.5 / z)}px Barlow, sans-serif`;
       g.lineWidth = 9;
       g.strokeStyle = "#2c070d";
-      const tx = Math.max(t.x - px, g.measureText(t.t).width / 2 + 14);
+      const mt = g.measureText(t.t).width / 2 + 16, tx = 2 * mt > vis ? vis / 2 : lim(t.x - px, mt, vis - mt);
       g.strokeText(t.t, tx, -t.y);
       g.fillStyle = t.c;
       g.fillText(t.t, tx, -t.y);
@@ -510,6 +607,7 @@
       flash = Math.abs(flash) < dt ? 0 : flash - Math.sign(flash) * dt;
     }
     if (R.fase === "apunta") medidor2(T);
+    else enZona = false;
   }, caseta2 = function(x, T) {
     g.strokeStyle = "#6d3b1f";
     g.lineWidth = 24;
@@ -523,11 +621,17 @@
     g.stroke();
     const p = x + PUERTA, c = altoHueco(R), a = -c - HUECO - 45, b = -c + HUECO - 45;
     g.fillStyle = "#f7dfae";
-    g.fillRect(p - 24, -1700, 48, 1700 + a);
+    const tope = -Math.max(700, (H * piS - 150) / z);
+    g.fillRect(p - 24, tope, 48, a - tope);
+    g.fillRect(p - 60, tope - 22, 120, 24);
     g.fillRect(p - 24, b, 48, -b);
     g.fillStyle = "#b8182b";
     g.fillRect(p - 24, a - 60, 48, 30);
     g.fillRect(p - 24, b + 30, 48, 30);
+    if (tira && preve(R, tira.a).pasa) {
+      g.fillStyle = "rgba(53,214,139,.55)";
+      g.fillRect(p - 24, a, 48, b - a);
+    }
     g.fillStyle = "#35d68b";
     g.fillRect(p - 36, a - 14, 72, 14);
     g.fillRect(p - 36, b, 72, 14);
@@ -535,22 +639,25 @@
   }, quien2 = function(px, T, dt) {
     let x = R.x, y = R.y;
     if (tira) {
-      x -= tira.dx / z;
-      y = Math.max(0, y - tira.dy / z);
-      g.strokeStyle = "#f29ac0";
+      x -= tira.dx * 0.62 / z;
+      y = Math.max(0, y - tira.dy * 0.5 / z);
+      g.strokeStyle = enZona ? "#ffd52e" : "#f29ac0";
       g.lineWidth = 13;
       g.beginPath();
       g.moveTo(5 - px, -172);
       g.lineTo(x - px, -y - 45);
       g.lineTo(100 - px, -172);
       g.stroke();
-      const v = fuerza(R).v;
-      g.fillStyle = "#fff6e2";
-      for (let i = 1; i < 14; i++) {
-        const t = i * 0.035, dx = Math.cos(tira.a) * v * t;
-        if (dx > PUERTA * 0.62) break;
+      const Q = preve(R, tira.a), vx = Math.max(330, Math.cos(tira.a) * Q.v);
+      for (let i = 1; i <= 15; i++) {
+        const t = Q.t * i / 15;
+        g.fillStyle = "#2c070d";
         g.beginPath();
-        g.arc(R.x - px + dx, -(60 + Math.sin(tira.a) * v * t - GRAV * t * t / 2) - 45, 10 - i * 0.5, 0, 7);
+        g.arc(R.x - px + vx * t, -(60 + Math.sin(tira.a) * Q.v * t - GRAV * t * t / 2) - 45, 14, 0, 7);
+        g.fill();
+        g.fillStyle = Q.pasa ? "#35d68b" : "#fff6e2";
+        g.beginPath();
+        g.arc(R.x - px + vx * t, -(60 + Math.sin(tira.a) * Q.v * t - GRAV * t * t / 2) - 45, 10, 0, 7);
         g.fill();
       }
     }
@@ -602,34 +709,51 @@
     }
     g.restore();
   }, medidor2 = function(T) {
-    const w = Math.min(320, W - 60), x = (W - w) / 2, y = H - 62, n = aguja(R), z0 = PERFECTA - zona(R), z1 = PERFECTA + zona(R), dentro = n >= z0 && n <= z1;
-    g.textAlign = "center";
-    g.font = "800 18px Barlow, sans-serif";
-    g.fillStyle = "#fff6e2";
-    g.fillText(dentro && tira ? "¡SUELTA!" : "Tensión del calzón", W / 2, y - 12);
+    if (!tira) {
+      g.textAlign = "center";
+      g.font = "700 18px Barlow, sans-serif";
+      g.fillStyle = "#ffd9d2";
+      g.fillText("Pon el dedo aquí y jala hacia atrás", W / 2, H * 0.85);
+    }
+    const w = Math.min(420, W - 40), x = (W - w) / 2, y = Math.max(178, H * 0.25), h = 36, n = aguja(R), z0 = PERFECTA - zona(R), z1 = PERFECTA + zona(R), dentro = n >= z0 && n <= z1;
+    if (dentro && !enZona && tira) {
+      Son.nota(880, 0.08, "triangle", 0.08, 1.2);
+      vibra(8);
+    }
+    enZona = dentro;
     g.fillStyle = "#2c070d";
-    g.fillRect(x - 4, y - 4, w + 8, 32);
+    g.fillRect(x - 6, y - 6, w + 12, h + 12);
     g.fillStyle = "#6b8f9c";
-    g.fillRect(x, y, w * z0, 24);
-    g.fillStyle = "#ffd52e";
-    g.fillRect(x + w * z0, y, w * (z1 - z0), 24);
+    g.fillRect(x, y, w * z0, h);
+    g.fillStyle = dentro ? "#fff27a" : "#ffd52e";
+    g.fillRect(x + w * z0, y, w * (z1 - z0), h);
     g.fillStyle = "#d2182b";
-    g.fillRect(x + w * z1, y, w * (1 - z1), 24);
+    g.fillRect(x + w * z1, y, w * (1 - z1), h);
     g.fillStyle = "#fff";
-    g.fillRect(x + w * n - 4, y - 9, 8, 42);
     g.strokeStyle = "#2c070d";
-    g.lineWidth = 2;
-    g.strokeRect(x + w * n - 4, y - 9, 8, 42);
+    g.lineWidth = 3;
+    g.fillRect(x + w * n - 6, y - 12, 12, h + 24);
+    g.strokeRect(x + w * n - 6, y - 12, 12, h + 24);
+    const ok = tira && preve(R, tira.a).pasa, t = !tira ? "Tensión del calzón" : ok && dentro ? "¡SUELTA!" : ok ? "Buen ángulo. Espera lo amarillo" : "Ajusta el ángulo";
+    g.textAlign = "center";
+    g.lineJoin = "round";
+    g.font = ok && dentro ? "400 38px Chango, Impact" : "800 21px Barlow, sans-serif";
+    g.lineWidth = 7;
+    g.strokeText(t, W / 2, y + h + 42);
+    g.fillStyle = ok && dentro ? "#ffd52e" : "#fff6e2";
+    g.fillText(t, W / 2, y + h + 42);
   }, pintaHud2 = function(dt) {
     if (!R || hud.hidden) return;
     const n = enMax(R), L = R.fin - R.ini, pr = lim((R.x - R.ini) / L, 0, 1), d = (R.x - R.sx) / 10;
-    $("cir").textContent = `Círculo ${R.c + 1}, ${f(R.x / 10)} m`;
+    $("cir").textContent = `${R.capa ? CAPAS[R.capa].cir : "Círculo " + (R.c + 1)}, ${f(R.x / 10)} m`;
+    hud.className = R.capa ? "claro" : "";
     $("ob").textContent = `${f(R.ob)} ób.`;
     $("yo").style.left = pr * 100 + "%";
     $("fuego").style.width = lim((R.sx - R.ini) / L, 0, pr) * 100 + "%";
     $("sat").hidden = R.fase === "apunta";
-    $("sat").textContent = d < 45 ? `¡Satanás a ${f(Math.max(0, d))} m!` : `Satanás a ${f(d)} m`;
-    $("sat").className = d < 45 ? "ya" : "";
+    $("sat").textContent = R.capa === 2 ? `Operativo en ${Math.max(0, Math.ceil(28 - R.tcapa))} s` : R.capa ? "Satanás te espera abajo" : d < 45 ? `¡Satanás a ${f(Math.max(0, d))} m!` : `Satanás a ${f(d)} m`;
+    $("sat").className = (R.capa === 2 ? R.tcapa > 20 : !R.capa && d < 45) ? "ya" : "";
+    Son.capa = R.capa;
     Son.tension = lim(1 - (d - 15) / 90, 0, 1);
     Son.combo = R.combo;
     $("en").hidden = R.fase === "apunta";
@@ -650,7 +774,7 @@
     }
     if ((avisoT -= dt) < 0 && R.fase === "vuela") $("aviso").textContent = M.corridas < 2 && R.c === 0 && !R.puerta ? "Marca amarilla en el piso: toca y dale el sentonazo" : "";
   }, cuadro2 = function(ms) {
-    const T = ms / 1e3, dt = Math.min(0.05, T - ant);
+    const T = ms / 1e3, antR = ant, dt = Math.min(0.05, T - ant);
     ant = T;
     tmut -= dt;
     sordo -= dt;
@@ -661,6 +785,9 @@
         lento = Math.min(1, lento + dt * 0.75);
         if (freno > 0) freno -= dt;
         else {
+          R.fr = (R.fr || 0) + 1;
+          R.fs = (R.fs || 0) + (T - antR);
+          if (T - antR > 0.045) R.lag = (R.lag || 0) + 1;
           acum += dt * lento;
           while (acum >= 1 / 120 && R.fase === "vuela") {
             paso(R, 1 / 120);
@@ -673,17 +800,62 @@
     if (R && !pausa) pinta2(dt, T);
     pintaHud2(dt);
     requestAnimationFrame(cuadro2);
+  }, apunta2 = function(fin) {
+    const c = R.cnt, d = /* @__PURE__ */ new Date(), p = (n) => String(n).padStart(2, "0"), T = tot(), L = { v: window.__VER || 0, d: `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`, fin, r: R.r, s: R.silla, c: R.c + 1, m: Math.round(R.x / 10), t: Math.round(R.t), k: R.kills, cb: R.maxCombo, ob: Math.round(R.ob), eco: Object.assign({}, R.eco), ups: Object.assign({}, R.ups), sl: R.slams, ac: c.senton, lz: R.lz || "?", vt: c.ventana, g: Object.assign({}, R.golpes), jf: c.jefes, jv: R.jefe ? `${R.jefe.k} ${R.jefe.hp}/${R.jefe.max}` : "", ti: c.tierra, ci: c.cielo, mi: c.milagro, fps: Math.round((R.fr || 0) / (R.fs || 1)), lag: R.lag || 0 };
+    M.log = M.log || [];
+    if (R.apuntada) M.log.pop();
+    else {
+      suma(T.lz, L.lz);
+      c.ventana ? T.vent++ : T.port++;
+    }
+    if (fin !== "FUGA") suma(T.muertes, "círculo " + L.c);
+    if (!R.apuntada) {
+      for (const k in R.golpes) suma(T.golpes, k, R.golpes[k]);
+      for (const k in R.ups) suma(T.ups, k);
+      T.seg += L.t;
+    }
+    R.apuntada = 1;
+    M.log.push(L);
+    if (M.log.length > 15) M.log.shift();
+  }, reporte2 = function() {
+    const T = tot(), L = (M.log || []).slice().reverse(), n = M.log ? M.log.length : 0, md = (k) => {
+      const a = (M.log || []).map((x) => x[k]).sort((a2, b) => a2 - b);
+      return n ? a[n >> 1] : 0;
+    }, sl = L.reduce((a, x) => a + x.sl, 0), ac = L.reduce((a, x) => a + x.ac, 0);
+    return [
+      "REPORTE SIN FINIQUITO",
+      `versión ${window.__VER || "artefacto"} | ${innerWidth}x${innerHeight} a ${devicePixelRatio}x | ${(navigator.userAgent.match(/Android [^;)]*|iPhone OS \S+|Windows NT \S+|Mac OS X \S+/) || ["?"])[0]} | Chrome ${(navigator.userAgent.match(/Chrome\/(\d+)/) || [0, "?"])[1]}`,
+      `corridas ${M.corridas}, fugas ${M.fugas}, reincidencia ${M.nivel} (abierta hasta ${Math.min(8, M.sellos)}), silla ${M.silla}, récord ${Math.round(M.mejor)} m, combo ${M.combo}`,
+      `óbolos: traigo ${Math.round(M.ob)}, ganados ${Math.round(T.ganado)}, por pendientes ${T.pend}, gastados ${T.gastado}`,
+      `tienda: ${lista(M.tienda)}`,
+      `compras (mejora@corrida): ${T.compras.join(" ") || "nada"}`,
+      `lanzamientos: ${lista(T.lz)} | ventanilla ${T.vent}, portazo ${T.port}`,
+      `muertes: ${lista(T.muertes)}`,
+      `golpes: ${lista(T.golpes)}`,
+      `prestaciones usadas: ${lista(T.ups)}`,
+      `últimas ${n}: mediana ${md("m")} m, ${md("t")} s, ${md("ob")} ób., combo ${md("cb")}, sentonazos acertados ${sl ? Math.round(ac / sl * 100) : 0}%`,
+      "",
+      ...L.map((x) => `${x.d} v${x.v} ${x.fin} | R${x.r} ${x.s} | círc ${x.c}, ${x.m} m, ${x.t} s | ${x.k} kills, x${x.cb} | sentón ${x.ac}/${x.sl} | lanz ${x.lz}${x.vt ? " ventanilla" : " portazo"} | ób ${x.ob} (${lista(x.eco)}) | golpes: ${lista(x.g)} | jefes ${x.jf}${x.jv ? ", vivo " + x.jv : ""} | tierra ${x.ti} cielo ${x.ci} milagro ${x.mi} | ${lista(x.ups)} | ${x.fps} fps, ${x.lag} trabones`),
+      ERR.length ? "\nerrores: " + ERR.join(" // ") : "\nerrores: ninguno"
+    ].join("\n");
   }, vAduana2 = function(re) {
     ops = opciones(R);
-    const c = R.c, C = cir(c), nu = re ? [] : Object.keys(TIPOS).filter((k) => TIPOS[k].desde === c && !M.vistos[k]);
+    dos = false;
+    una = null;
+    const c = R.c, C = cir(c), nu = re ? [] : Object.keys(TIPOS).filter((k) => TIPOS[k].desde === c && (TIPOS[k].en || [0]).includes(0) && !M.vistos[k]);
+    nu.sort((a, b) => (TIPOS[b].clave || 0) - (TIPOS[a].clave || 0) || (TIPOS[a].clase === "bien") - (TIPOS[b].clase === "bien")).splice(3);
     nu.forEach((k) => {
       M.vistos[k] = 1;
     });
     guarda();
-    abre(`<div><h2>Círculo ${c + 1}</h2><h1 style="font-size:clamp(24px,7.5vw,34px)">${C.n}</h1></div>${C.regla ? `<p class="p"><b class="ob">Regla:</b> ${C.regla}</p>` : '<p class="p"><b class="ob">Regla:</b> aquí cambian cada vez. Te enteras adentro.</p>'}${C.jefe ? `<p class="p"><b class="ob">Jefe:</b> ${JEFES[C.jefe].n}. ${JEFES[C.jefe].t}</p>` : ""}${nu.length ? `<div class="nuevos">${nu.map((k) => `<div>${retTipo(k)}<span>${tag(TIPOS[k].clase)} <b>${TIPOS[k].n}.</b> ${TIPOS[k].t}</span></div>`).join("")}</div>` : ""}<div class="espera"><b></b></div><div id="ops">${ops.map(carta).join("")}${ops.length ? "" : '<button class="cta" data-a="elige">Ya lo tienes todo. Síguele</button>'}${R.reroll > 0 && ops.length ? `<button class="sec" data-a="palanca">Usar palanca y ver otras (te quedan ${R.reroll})</button>` : ""}</div>`, true);
+    abre(`<div><h2>Círculo ${c + 1}</h2><h1 style="font-size:clamp(24px,7.5vw,34px)">${C.n}</h1></div>${C.regla ? `<p class="p"><b class="ob">Regla:</b> ${C.regla}</p>` : '<p class="p"><b class="ob">Regla:</b> aquí cambian cada vez. Te enteras adentro.</p>'}${C.jefe ? `<p class="p"><b class="ob">Jefe:</b> ${JEFES[C.jefe].n}. ${JEFES[C.jefe].t}</p>` : ""}${nu.length ? `<div class="nuevos">${nu.map((k) => `<div>${retTipo(k)}<span>${tag(TIPOS[k].clase)} <b>${TIPOS[k].n}.</b> ${TIPOS[k].t}</span></div>`).join("")}</div>` : ""}<div class="espera"><b></b></div><div id="ops">${ops.map((k) => carta(k)).join("")}${ops.length > 1 && R.ob >= soborno(R) ? `<button class="sec" data-a="soborna" aria-pressed="false">Sobornar al aduanero y llevarte 2: <em>${soborno(R)} óbolos</em></button>` : ""}${ops.length ? "" : '<button class="cta" data-a="elige">Ya lo tienes todo. Síguele</button>'}${R.reroll > 0 && ops.length ? `<button class="sec" data-a="palanca">Usar palanca y ver otras (te quedan ${R.reroll})</button>` : ""}</div>`, true);
     tranca(re ? 0.35 : 0.9);
+  }, vMilagro2 = function() {
+    const L = milagros(R);
+    abre(`<div><h2>Se abrió la cadena</h2><h1 style="font-size:clamp(26px,8vw,38px)">Escoge un milagro</h1></div><p class="p">San Pedro te regresa al Infierno, pero te deja llevarte algo. Dura toda la corrida.</p><div class="espera"><b></b></div><div id="ops">${L.map((k) => carta(k, "milagro")).join("")}${L.length ? "" : '<button class="cta" data-a="milagro">Ya los tienes todos. Para abajo</button>'}</div>`, true);
+    tranca(1);
   };
-  var eventos = eventos2, llegada = llegada2, silueta = silueta2, letrero = letrero2, senal = senal2, insignia = insignia2, pinta = pinta2, caseta = caseta2, quien = quien2, medidor = medidor2, pintaHud = pintaHud2, cuadro = cuadro2, vAduana = vAduana2;
+  var eventos = eventos2, llegada = llegada2, silueta = silueta2, letrero = letrero2, senal = senal2, insignia = insignia2, pinta = pinta2, caseta = caseta2, quien = quien2, medidor = medidor2, pintaHud = pintaHud2, cuadro = cuadro2, apunta = apunta2, reporte = reporte2, vAduana = vAduana2, vMilagro = vMilagro2;
   const $ = (s) => document.getElementById(s), cv = $("cv"), g = cv.getContext("2d"), capa = $("capa"), hud = $("hud"), KEY = "sinfiniquito1";
   const lee = () => {
     try {
@@ -710,7 +882,8 @@
     }
   };
   const PAL = [["#8d1626", "#e2542f", "#6e1020", "#4d0b18", "#2c070d", "#ffb347", 0, 1], ["#5b1050", "#e0407f", "#46103f", "#300a30", "#1f0620", "#ff8fc0", 0, 3], ["#8a3b12", "#f0a03a", "#6b2b10", "#48200e", "#2a1208", "#ffe08a", 2, 1], ["#214a3c", "#c9b042", "#183a30", "#0f2a24", "#081a16", "#ffe45c", 0, 0], ["#70100f", "#ff5a1f", "#550b0c", "#3a0809", "#200405", "#ffc02e", 0, 4], ["#1f3a5f", "#e07a5f", "#182d4a", "#102036", "#081222", "#ffd1b0", 2, 1], ["#3a0d2e", "#d2182b", "#2c0a24", "#1f0719", "#12040f", "#ff7a6a", 0, 3], ["#2c2166", "#b35ad0", "#211850", "#171039", "#0c0822", "#f0b8ff", 5, 5], ["#1b4a66", "#a9dfe8", "#143a52", "#0d293c", "#061722", "#ffffff", 2, 1], ["#1a0508", "#8d1626", "#14040a", "#0d0306", "#050102", "#ff4a2a", 2, 2]];
-  const pal = (c) => PAL[Math.min(c, 9)], cir = (c) => c < 9 ? CIRCULOS[c] : EXTRA;
+  const PCAPA = [null, ["#3f9bd8", "#ffe0a0", "#86b2c6", "#5f8aa0", "#39434d", "#fff6e2", 0, 4], ["#6fbdf2", "#fff0c4", "#ffffff", "#dcecfb", "#f4faff", "#ffd52e", 6, 6]];
+  const pal = (c) => R && R.capa ? PCAPA[R.capa] : PAL[Math.min(c, 9)], cir = (c) => c < 9 ? CIRCULOS[c] : EXTRA;
   const IMG = {};
   const cuece = (k, m, v, w, h) => {
     const i = new Image();
@@ -728,10 +901,14 @@
   cuece("dron", DRON, "0 8 68 56", 124, 102);
   cuece("fosa", FOSA, "0 0 80 20", 150, 38);
   cuece("verdugo", ART.verdugo, "0 0 64 60", 128, 120);
+  for (const k in AIRE) cuece(k, AIRE[k], k === "nube" || k === "nubarron" ? "0 4 64 56" : "-3 0 70 60", k === "nube" || k === "nubarron" ? 156 : k === "alma" ? 84 : 112, k === "nube" || k === "nubarron" ? 136 : k === "alma" ? 72 : 96);
+  cuece("taxi", TAXI, "0 4 80 56", 172, 120);
+  cuece("elevador", ELEVADOR, "0 -2 64 94", 150, 220);
+  cuece("escalera", ESCALERA, "-2 -2 68 96", 150, 212);
   for (const k in GODIN) cuece("g_" + k, GODIN[k], "-3 -2 68 80", 107, 126);
   cuece("satan", ARTA.satan, "-2 -3 68 76", 420, 469);
-  for (const [k, a] of [["lider", "sindicato"], ["karen", "karen"], ["jsatan", "satan"]]) cuece(k, ARTA[a], "-2 -3 68 76", 210, 234);
-  const retTipo = (k) => k === "angel" ? retratoA("auditoria") : k === "tambo" ? svg(TAMBO, "-6 2 64 58") : k === "dron" ? svg(DRON, "0 6 68 60") : k === "fosa" ? svg(FOSA, "0 -20 80 60") : retrato(TIPOS[k].art), retJefe = (k) => retratoA(k === "lider" ? "sindicato" : k);
+  for (const [k, a] of [["lider", "sindicato"], ["karen", "karen"], ["jsatan", "satan"], ["pedro", "pedro"]]) cuece(k, ARTA[a], "-2 -3 68 76", 210, 234);
+  const retTipo = (k) => k === "angel" ? retratoA("auditoria") : k === "tambo" ? svg(TAMBO, "-6 2 64 58") : k === "dron" ? svg(DRON, "0 6 68 60") : k === "fosa" ? svg(FOSA, "0 -20 80 60") : AIRE[k] ? svg(AIRE[k], "-3 0 70 60") : k === "taxi" ? svg(TAXI, "0 0 80 62") : k === "elevador" ? svg(ELEVADOR, "-14 -2 92 94") : k === "escalera" ? svg(ESCALERA, "-14 -2 92 96") : retrato(TIPOS[k].art), retJefe = (k) => retratoA(k === "lider" ? "sindicato" : k);
   const ETI = { bien: "AYUDA", mal: "ESTORBA", nunca: "NUNCA CAIGAS" }, tag = (c) => `<span class="tag ${c}">${ETI[c]}</span>`;
   const pon = (k, x, y, sx = 1, sy = 1, r = 0) => {
     const i = IMG[k];
@@ -743,7 +920,7 @@
     g.drawImage(i.c, -i.w / 2, -i.h, i.w, i.h);
     g.restore();
   };
-  let R = null, W = 0, H = 0, z = 0.5, camY = 0, pausa = false, tira = null, part = [], txt = [], temb = 0, freno = 0, lento = 1, sordo = 0, giro = 0, vgiro = 0, avisoT = 0, tmut = 0, banda = null, banT = 0, flash = 0, libre = 0, dedoEn = 0, enMenu = true, sub = false, estela = [], ops = [], frase = "", hechos = [];
+  let R = null, W = 0, H = 0, z = 0.5, camY = 0, pausa = false, tira = null, part = [], txt = [], temb = 0, freno = 0, lento = 1, sordo = 0, giro = 0, vgiro = 0, piS = 0.7, enZona = false, dos = false, una = null, avisoT = 0, tmut = 0, banda = null, banT = 0, flash = 0, libre = 0, dedoEn = 0, enMenu = true, sub = false, estela = [], ops = [], frase = "", hechos = [];
   const mide = () => {
     const d = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth;
@@ -817,6 +994,46 @@
     const n = alcanza();
     return `<div class="cuatro"><button class="sec" data-a="mercado">Mercado negro<br><em>${n ? `Te alcanza para ${n}` : f(M.ob) + " óbolos"}</em></button><button class="sec" data-a="sillas">Tu silla<br><em>${SILLAS[M.silla].n}</em></button><button class="sec" data-a="quienes">Quién ayuda y quién estorba</button><button class="sec" data-a="ajustes">Ajustes y código</button></div>`;
   };
+  const ERR = M.err = M.err || [];
+  addEventListener("error", (e) => {
+    ERR.push(`${e.message} @${(e.filename || "").split("/").pop()}:${e.lineno}`.slice(0, 160));
+    if (ERR.length > 6) ERR.shift();
+  });
+  const tot = () => M.tot = Object.assign({ lz: {}, vent: 0, port: 0, golpes: {}, muertes: {}, ups: {}, ganado: 0, pend: 0, gastado: 0, compras: [], seg: 0 }, M.tot), suma = (o, k, n = 1) => {
+    o[k] = (o[k] || 0) + n;
+  };
+  const lista = (o) => Object.keys(o).filter((k) => Math.round(o[k])).sort((a, b) => o[b] - o[a]).map((k) => `${k} ${Math.round(o[k])}`).join(", ") || "nada";
+  const cobro = () => {
+    const N = { demonios: "Demonios", sueltos: "Óbolos sueltos", jefes: "Jefes", ventanilla: "Ventanilla", afore: "Afore", sobornos: "Sobornos", vieneviene: "Viene-viene" }, k = Object.keys(R.eco).filter((q) => Math.round(R.eco[q]));
+    return k.length ? `<div class="pend">${k.map((q) => `<div><span>${N[q]}</span><span class="ob">${R.eco[q] > 0 ? "+" : "−"}${f(Math.abs(R.eco[q]))}</span></div>`).join("")}</div>` : "";
+  };
+  const copiaTexto = (t, ok, no) => {
+    const viejo = () => {
+      const a = document.createElement("textarea");
+      a.value = t;
+      a.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(a);
+      a.select();
+      let y = false;
+      try {
+        y = document.execCommand("copy");
+      } catch (e) {
+      }
+      a.remove();
+      y ? ok() : no();
+    };
+    try {
+      navigator.clipboard.writeText(t).then(ok, viejo);
+    } catch (e) {
+      viejo();
+    }
+  };
+  const vTexto = (t) => {
+    sub = true;
+    abre(`<h1>Reporte</h1><p>No pude copiarlo solo. Mantén el dedo en el texto, selecciona todo y copia.</p><textarea id="rep" readonly style="min-height:50vh"></textarea>${volver()}`);
+    $("rep").value = t;
+    $("rep").select();
+  };
   const meta = (id) => {
     const p = PENDIENTES.find((q) => q.id === id), l = M.pendLv[id] || 0;
     return { p, n: p.paso === 0 ? p.n : p.paso ? p.n + l : Math.round(p.n * (1 + 0.5 * l)), pr: Math.round(p.p * (1 + 0.45 * l) / 5) * 5 };
@@ -862,21 +1079,22 @@
   };
   const vQuienes = () => {
     sub = true;
-    const F = (k, t) => `<div class="it tien" style="grid-template-columns:64px 1fr">${retTipo(k)}<div><b class="t">${t.n}</b><p>${t.t}</p></div></div>`, por = (c) => Object.entries(TIPOS).filter(([, t]) => t.clase === c).map(([k, t]) => F(k, t)).join("");
-    abre(`<h1>Quién es quién</h1><h2>${tag("bien")}</h2><p>Base verde. Siempre conviene caerles.</p>${por("bien")}<h2>${tag("mal")}</h2><p>Estrella roja y señal de alto. Si les caes normal, te frenan. De sentonazo, los revientas.</p>${por("mal")}<h2>${tag("nunca")}</h2><p>Señal negra. Ni con sentonazo.</p>${por("nunca")}<h2>Jefes</h2>${Object.entries(JEFES).map(([k, t]) => `<div class="it tien" style="grid-template-columns:64px 1fr">${retJefe(k)}<div><b class="t">${t.n}</b><p>${t.t}</p></div></div>`).join("")}${volver()}`);
+    const F = (k, t) => `<div class="it tien" style="grid-template-columns:64px 1fr">${retTipo(k)}<div><b class="t">${t.n}${t.en && !t.en.includes(0) ? ` <span class="lv">${t.en[0] === 1 ? "Tierra" : "Cielo"}</span>` : ""}</b><p>${t.t}</p></div></div>`, por = (c) => Object.entries(TIPOS).filter(([, t]) => t.clase === c).map(([k, t]) => F(k, t)).join("");
+    abre(`<h1>Quién es quién</h1><h2>${tag("bien")}</h2><p>Base verde. Siempre conviene caerles.</p>${por("bien")}<h2>${tag("mal")}</h2><p>Estrella roja y señal de alto. Si les caes normal, te frenan. De sentonazo, los revientas.</p>${por("mal")}<h2>${tag("nunca")}</h2><p>Señal negra. Ni con sentonazo.</p>${por("nunca")}<h2>Los tres pisos</h2><p>Con combo de 16 o más, en cada círculo desde el 2 aparece un elevador. Cáele de sentonazo y sales a la Tierra. Allá revienta a 8 y aparece la escalera al Cielo. Mientras estás arriba, Satanás no avanza.</p><h2>Jefes</h2>${Object.entries(JEFES).map(([k, t]) => `<div class="it tien" style="grid-template-columns:64px 1fr">${retJefe(k)}<div><b class="t">${t.n}</b><p>${t.t}</p></div></div>`).join("")}${volver()}`);
   };
-  const codigo = () => "SF2." + btoa(unescape(encodeURIComponent(JSON.stringify(M))));
+  const codigo = () => "SF2." + btoa(unescape(encodeURIComponent(JSON.stringify(Object.assign({}, M, { log: void 0, err: void 0 })))));
   const vAjustes = (m = "") => {
     sub = true;
-    abre(`<h1>Ajustes</h1><div class="cuatro"><button class="sec" data-a="mudo">Sonido: <em>${M.mudo ? "no" : "sí"}</em></button><button class="sec" data-a="musica">Música: <em>${M.musica ? "sí" : "no"}</em></button></div><h2>Tu código</h2><p>Guarda todo tu avance. Sirve para pasarlo a la app o a otro aparato.</p><textarea id="cod" aria-label="Código de avance" spellcheck="false">${codigo()}</textarea><div class="cuatro"><button class="sec" data-a="copia">Copiar mi código</button><button class="sec" data-a="carga">Cargar el que pegué</button></div><p class="ob" aria-live="polite">${m}</p>${volver()}`);
+    abre(`<h1>Ajustes</h1><div class="cuatro"><button class="sec" data-a="mudo">Sonido: <em>${M.mudo ? "no" : "sí"}</em></button><button class="sec" data-a="musica">Música: <em>${M.musica ? "sí" : "no"}</em></button></div><h2>Tu código</h2><p>Guarda todo tu avance. Sirve para pasarlo a la app o a otro aparato.</p><textarea id="cod" aria-label="Código de avance" spellcheck="false">${codigo()}</textarea><div class="cuatro"><button class="sec" data-a="copia">Copiar mi código</button><button class="sec" data-a="carga">Cargar el que pegué</button></div><p class="ob" aria-live="polite">${m}</p><h2>Reporte técnico</h2><p>Tus últimas corridas, dónde te mueres, la economía y datos del cel. Cópialo y pégaselo a Claudio cuando algo no te lata.</p><button class="sec" data-a="reporte">Copiar reporte</button>${volver()}`);
   };
-  const carta = (k) => {
-    const m = MEJORAS[k], n = R.ups[k] || 0;
-    return `<button class="it r${m.r}" data-a="elige" data-v="${k}"><span class="rz">${RAREZA[m.r]}</span>${m.max > 1 ? ` <span class="lv">nivel ${n + 1} de ${m.max}</span>` : ""}<b class="t">${m.n}</b>${m.t}${m.mal ? `<span class="mal">Pero: ${m.mal}</span>` : ""}</button>`;
+  const carta = (k, a = "elige") => {
+    const m = MEJORAS[k] || MILAGROS[k], n = R.ups[k] || 0;
+    return `<button class="it r${m.r}" data-a="${a}" data-v="${k}"><span class="rz">${RAREZA[m.r]}</span>${m.max > 1 ? ` <span class="lv">nivel ${n + 1} de ${m.max}</span>` : ""}<b class="t">${m.n}</b>${m.t}${m.mal ? `<span class="mal">Pero: ${m.mal}</span>` : ""}</button>`;
   };
   const cobra = () => {
     const n = R.ob - (R.pagado || 0);
     M.ob += Math.round(n);
+    tot().ganado += Math.round(n);
     R.pagado = R.ob;
     M.mejor = Math.max(M.mejor, R.x / 10);
     M.combo = Math.max(M.combo, R.maxCombo);
@@ -886,6 +1104,7 @@
       if (q.p.v(R) >= q.n) {
         hechos.push({ t: q.p.t(q.n), pr: q.pr });
         M.ob += q.pr;
+        tot().pend += q.pr;
         M.pendLv[id] = (M.pendLv[id] || 0) + 1;
         M.pend = M.pend.filter((x) => x !== id);
       }
@@ -896,6 +1115,7 @@
   const vFin = (n) => {
     if (!R) return;
     if (n) {
+      apunta2(R.rendido ? "rendido" : "atrapado");
       cobra();
       M.corridas++;
       guarda();
@@ -904,11 +1124,12 @@
     enMenu = false;
     sub = false;
     const falta = (R.fin - R.x) / 10, bueno = R.x / 10 >= M.mejor - 1 && M.corridas > 1;
-    abre(`${gente(retrato("ex"), retratoA("satan"), retrato("becario"))}<h1>Reinstalado</h1><p class="p">${frase}</p><p>${bueno ? '<b class="ob">Récord:</b> ' : ""}${f(R.x / 10)} m, círculo ${R.c + 1}. Te faltaron ${f(falta)} m para ${R.c === 8 ? "la salida" : "la siguiente aduana"}. Reventaste ${R.kills}, combo de ${R.maxCombo}, <b class="ob">+${f(R.ob)} óbolos</b>.</p><div class="espera"><b></b></div><div id="ops"><button class="cta" data-a="nueva">Otra y ya</button>${botones()}</div><h2>Pendientes</h2>${pends()}<button class="sec" data-a="menu">Portada</button>`);
+    abre(`${gente(retrato("ex"), retratoA("satan"), retrato("becario"))}<h1>Reinstalado</h1><p class="p">${frase}</p><p>${bueno ? '<b class="ob">Récord:</b> ' : ""}${f(R.x / 10)} m, círculo ${R.c + 1}. Te faltaron ${f(falta)} m para ${R.c === 8 ? "la salida" : "la siguiente aduana"}. Reventaste ${R.kills}, combo de ${R.maxCombo}, <b class="ob">+${f(R.ob)} óbolos</b>.</p>${cobro()}<div class="espera"><b></b></div><div id="ops"><button class="cta" data-a="nueva">Otra y ya</button>${botones()}</div><h2>Pendientes</h2>${pends()}<div class="cuatro"><button class="sec" data-a="menu">Portada</button><button class="sec" data-a="reporte">Copiar reporte</button></div>`);
     if (n) tranca(0.6);
   };
   const vGana = () => {
     const n = R.r, primera = M.sellos <= n;
+    apunta2("FUGA");
     M.fugas++;
     if (primera) {
       M.sellos = n + 1;
@@ -916,7 +1137,7 @@
     }
     cobra();
     enMenu = false;
-    abre(`${gente(retrato("coach"), godin(R.silla), retrato("sindical"))}<h1>Te fugaste</h1><p class="p">Saliste del Infierno. Es lunes, son las 7:58 y checas a las 8. En la entrada te preguntan por qué traes esa cara.</p>${primera ? `<div class="it r4"><span class="rz">Ganaste por Reincidencia ${n}</span><b class="t">${NIVELES[n].gana}</b>${n < 8 ? `Se abrió Reincidencia ${n + 1}: ${NIVELES[n + 1].t}` : "Ya no hay nada más abajo. Ni más arriba."}</div>` : ""}<p>Tardaste ${Math.floor(R.t / 60)} min ${f(R.t % 60)} s, reventaste ${R.kills} y ganaste <b class="ob">${f(R.ob)} óbolos</b>.</p><div class="espera"><b></b></div><div id="ops"><button class="cta" data-a="menu">Checar entrada</button><button class="sec" data-a="masabajo">Seguir en horas extra, sin final</button></div>${pends()}`);
+    abre(`${gente(retrato("coach"), godin(R.silla), retrato("sindical"))}<h1>Te fugaste</h1><p class="p">Saliste del Infierno. Es lunes, son las 7:58 y checas a las 8. En la entrada te preguntan por qué traes esa cara.</p>${primera ? `<div class="it r4"><span class="rz">Ganaste por Reincidencia ${n}</span><b class="t">${NIVELES[n].gana}</b>${n < 8 ? `Se abrió Reincidencia ${n + 1}: ${NIVELES[n + 1].t}` : "Ya no hay nada más abajo. Ni más arriba."}</div>` : ""}<p>Tardaste ${Math.floor(R.t / 60)} min ${f(R.t % 60)} s, reventaste ${R.kills} y ganaste <b class="ob">${f(R.ob)} óbolos</b>.</p>${cobro()}<div class="espera"><b></b></div><div id="ops"><button class="cta" data-a="menu">Checar entrada</button><button class="sec" data-a="masabajo">Seguir en horas extra, sin final</button></div>${pends()}`);
     tranca(1);
   };
   const ACC = {
@@ -930,16 +1151,43 @@
       txt = [];
       estela = [];
       giro = vgiro = camY = temb = banT = 0;
+      piS = 0.7;
       lento = 1;
       tira = null;
       ini = null;
       cierra();
       avisoT = 1e9;
-      $("aviso").textContent = M.corridas < 3 ? "Jala hacia atrás para apuntar. Suelta en lo amarillo y pasa por la ventanilla verde." : `Causa de muerte: ${azar(CAUSAS)}.`;
+      $("aviso").textContent = M.corridas < 3 ? "Jala hacia atrás. Cuando los puntos estén verdes y la tensión en lo amarillo, suelta." : `Causa de muerte: ${azar(CAUSAS)}.`;
       Son.nota(330, 0.08);
     },
-    elige(v) {
-      sigue(R, v);
+    soborna(v, b) {
+      dos = !dos;
+      una = null;
+      b.setAttribute("aria-pressed", dos);
+      b.innerHTML = dos ? "Trato hecho. Escoge 2, o toca aquí para arrepentirte" : `Sobornar al aduanero y llevarte 2: <em>${soborno(R)} óbolos</em>`;
+      capa.querySelectorAll(".it.va").forEach((x) => x.classList.remove("va"));
+    },
+    milagro(v) {
+      milagro(R, v);
+      cierra();
+      acum = 0;
+      eventos2();
+      Son.toca();
+    },
+    elige(v, b) {
+      if (dos && v) {
+        if (una === v) {
+          una = null;
+          b.classList.remove("va");
+          return;
+        }
+        if (!una) {
+          una = v;
+          b.classList.add("va");
+          return;
+        }
+        sigue(R, una, v);
+      } else sigue(R, v);
       cierra();
       acum = 0;
       lento = 0.12;
@@ -975,6 +1223,12 @@
     ajustes() {
       vAjustes();
     },
+    reporte(v, b) {
+      const t = reporte2(), ok = () => {
+        b.textContent = "Copiado. Pégalo en el chat";
+      };
+      copiaTexto(t, ok, () => vTexto(t));
+    },
     volver() {
       pausa ? vPausa() : R && R.fase === "fin" ? vFin(false) : vMenu();
     },
@@ -995,6 +1249,9 @@
       if (M.ob < c || lv >= TIENDA[v].max) return;
       M.ob -= c;
       M.tienda[v] = lv + 1;
+      tot().gastado += c;
+      tot().compras.push(`${v}${lv + 1}@${M.corridas}`);
+      if (M.tot.compras.length > 60) M.tot.compras.shift();
       guarda();
       Son.nota(520, 0.15);
       const y = capa.scrollTop;
@@ -1012,23 +1269,11 @@
       vAjustes();
     },
     copia() {
-      const t = $("cod");
-      t.value = codigo();
-      const ok = () => vAjustes("Copiado. Guárdalo donde no lo vea Satanás."), no = () => {
+      copiaTexto(codigo(), () => vAjustes("Copiado. Guárdalo donde no lo vea Satanás."), () => {
+        const t = $("cod");
         t.focus();
         t.select();
-      };
-      try {
-        navigator.clipboard.writeText(t.value).then(ok, () => {
-          no();
-          try {
-            document.execCommand("copy") && ok();
-          } catch (e) {
-          }
-        });
-      } catch (e) {
-        no();
-      }
+      });
     },
     carga() {
       try {
@@ -1057,6 +1302,7 @@
     },
     rendir() {
       pausa = false;
+      R.rendido = 1;
       R.fase = "fin";
       vFin(true);
     }
@@ -1068,7 +1314,7 @@
     const b = e.target.closest("[data-a]");
     if (!b || b.disabled) return;
     if (b.closest("#ops") && (performance.now() < libre || e.detail && dedoEn < libre)) return;
-    ACC[b.dataset.a](b.dataset.v);
+    ACC[b.dataset.a](b.dataset.v, b);
   });
   const vPausa = () => {
     sub = false;
@@ -1138,7 +1384,7 @@
     if (e.code === "Space") {
       e.preventDefault();
       if (e.repeat) return;
-      if (R.fase === "apunta") tira = { a: 0.75, dx: 60, dy: 56 };
+      if (R.fase === "apunta") tira = { a: 0.7, dx: 60, dy: 50 };
       else if (sordo <= 0) toca(R);
     }
     if (tira && (e.code === "ArrowUp" || e.code === "ArrowDown")) tira.a = lim(tira.a + (e.code === "ArrowUp" ? 0.04 : -0.04), 0.3, 1.2);

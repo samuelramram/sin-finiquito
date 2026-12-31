@@ -1,6 +1,6 @@
 const Son = (() => {
   let ac, maestro, mus, paso = 0, prox = 0, reloj = null;
-  const S = { mudo: false, musica: true, tension: 0, combo: 0 };
+  const S = { mudo: false, musica: true, tension: 0, combo: 0, capa: 0 };
   const listo = () => {
     if (ac) {
       if (ac.state === "suspended") ac.resume();
@@ -67,8 +67,9 @@ const Son = (() => {
     const seg = 60 / (138 + S.tension * 34) / 2;
     if (prox < ac.currentTime) prox = ac.currentTime + 0.05;
     while (prox < ac.currentTime + 0.2) {
-      const i = paso % 16, tr = [0, 0, -4, -2][(paso / 16 | 0) % 4], h = (n) => 55 * Math.pow(2, (n + tr) / 12);
-      if (i % 4 === 0) tono(130, 0.13, "sine", 0.32, 0.3, prox, mus);
+      const i = paso % 16, tr = [0, 0, -4, -2][(paso / 16 | 0) % 4] + [0, 5, 12][S.capa || 0], h = (n) => 55 * Math.pow(2, (n + tr) / 12);
+      if (S.capa === 2 && i % 2 === 0) tono(h([12, 16, 19, 24, 28, 24, 19, 16][i / 2]), 0.35, "triangle", 0.07, 1, prox, mus);
+      if (i % 4 === 0 && S.capa !== 2) tono(130, 0.13, "sine", 0.32, 0.3, prox, mus);
       tono(h(BAJO[i]), seg * 0.9, "sawtooth", 0.075, 0.97, prox, mus);
       if (i % 4 === 2 || S.combo > 8) ruido(0.04, 0.07, 7e3, prox, mus);
       if (i % 8 === 4) ruido(0.11, 0.16, 1800, prox, mus);

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es-MX"><head><meta charset="utf-8">
 <title>Sin Finiquito</title>
-<meta name="claude:search" content="Juego de lanzamiento y rebotes para una persona, en español, con humor negro y groserías. Un godín muerto se fuga del Infierno en silla de oficina: lo lanzas con una resortera, rebotas en demonios tocando a tiempo, eliges prestaciones en cada círculo, peleas con jefes y huyes de Satanás. Tiene niveles de reincidencia, sillas y mejoras permanentes. Dibujos planos en rojos y morados; se parece a Burrito Bison con roguelike.">
+<meta name="claude:search" content="Juego de lanzamiento y rebotes para una persona, en español, con humor negro y groserías. Un godín muerto se fuga del Infierno en silla de oficina: lo lanzas con una resortera, rebotas en demonios tocando a tiempo, eliges prestaciones en cada círculo, peleas con jefes, subes a la Tierra y al Cielo si traes combo, y huyes de Satanás. Tiene niveles de reincidencia, sillas y mejoras permanentes. Dibujos planos en rojos y morados; se parece a Burrito Bison con roguelike.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:Chango;font-weight:400;src:url(fonts/chango-latin-400-normal.woff2)}@font-face{font-family:Barlow;font-weight:500;src:url(fonts/barlow-latin-500-normal.woff2)}@font-face{font-family:Barlow;font-weight:700;src:url(fonts/barlow-latin-700-normal.woff2)}@font-face{font-family:Barlow;font-weight:800;src:url(fonts/barlow-latin-800-normal.woff2)}</style>
 <style>
@@ -15,6 +15,8 @@ canvas{position:fixed;top:0;right:0;bottom:0;left:0;width:100%;height:100%;touch
 .cta{min-height:52px;padding:8px 16px;border-radius:12px;background:var(--azufre);color:var(--hollin);font-weight:800;font-size:18px;text-align:center;box-shadow:0 4px 0 #b98c00}.cta:active{transform:translateY(3px);box-shadow:0 1px 0 #b98c00}
 .sec{min-height:48px;padding:8px 12px;border-radius:12px;background:var(--hollin);font-weight:700;text-align:center}.sec em{font-style:normal;color:var(--azufre)}
 #hud{position:fixed;top:0;right:0;bottom:0;left:0;padding:8px 12px;pointer-events:none;display:flex;flex-direction:column;gap:7px;text-shadow:0 1px 3px #2c070d}
+#hud.claro{color:#2c070d;text-shadow:none}#hud.claro .ob{color:#7a2a08}#hud.claro #sat,#hud.claro .fila button,#hud.claro #jefe{color:#fff6e2}#hud.claro #sat.ya{color:var(--rojo)}#hud.claro #aviso{background:#fff6e2d9;border-radius:10px;padding:4px 10px;align-self:center;min-height:0}#hud.claro #aviso:empty{display:none}
+.it.va{outline:5px solid #35d68b}.it.r5{background:linear-gradient(#fff,#dff0ff);box-shadow:0 4px 0 #ffd52e;border:3px solid #ffd52e}.it.r5 .rz{color:#1d5a88}
 .fila{display:flex;align-items:center;gap:12px;font-weight:700;font-size:16px;white-space:nowrap}.fila i{flex:1}.fila button{pointer-events:auto;background:#2c070dcc;border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;text-align:center;font-size:15px}.ob{color:var(--azufre)}
 .pista{height:16px;border-radius:8px;background:#2c070dbb;border:2px solid #fff6e266;position:relative;margin-right:8px}.pista b{position:absolute;top:0;bottom:0;left:0;background:#ff4a2a;border-radius:7px 0 0 7px}.pista u{position:absolute;top:-5px;width:12px;height:22px;margin-left:-6px;border-radius:5px;background:var(--azufre);border:2px solid var(--hollin)}
 #sat{align-self:flex-start;background:var(--hollin);border-radius:8px;padding:2px 9px;font-weight:700;font-size:15px}#sat.ya{background:#fff;color:var(--rojo);text-shadow:none}
@@ -40,5 +42,5 @@ textarea{width:100%;min-height:90px;border-radius:10px;border:0;padding:10px;fon
 <body><canvas id="cv" role="img" aria-label="Pantalla del juego: toca para dar el sentonazo"></canvas>
 <div id="hud" hidden><div class="fila"><span id="cir"></span><span class="ob" id="ob"></span><i></i><button id="bpausa">Pausa</button></div><div class="pista"><b id="fuego"></b><u id="yo"></u></div><div id="sat"></div><div id="jefe" hidden></div><div id="aviso" aria-live="polite"></div><div id="en"></div></div>
 <div id="capa"></div>
-<script>window.__VER=2</script><script src="sim.js"></script><script src="art.js"></script><script src="textos.js"></script><script src="sonido.js"></script><script src="ui.js"></script>
+<script>window.__VER=3</script><script src="sim.js"></script><script src="art.js"></script><script src="textos.js"></script><script src="sonido.js"></script><script src="ui.js"></script>
 </body></html>
